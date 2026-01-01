@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="description" content="Upload and view photos and videos online">
+  <meta name="keywords" content="photo upload, video upload, media gallery">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Unique Media Gallery</title>
+
+  <style>
+    body { font-family: Arial; background:#f4f6f8; margin:0; }
+    header { background:#111827; color:#fff; padding:20px; text-align:center; }
+    .container { max-width:1000px; margin:20px auto; padding:16px; }
+    .upload-box { background:#fff; padding:16px; border-radius:8px; }
+    .gallery { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:16px; margin-top:20px; }
+    .card { background:#fff; padding:10px; border-radius:8px; position:relative; }
+    img, video { width:100%; border-radius:6px; }
+    button { position:absolute; top:6px; right:6px; background:red; color:#fff; border:none; border-radius:4px; cursor:pointer; }
+    footer { text-align:center; padding:20px; color:#666; }
+  </style>
+</head>
+
+<body>
+<header>
+  <h1>Unique Media Gallery</h1>
+  <p>Upload Photos & Videos</p>
+</header>
+
+<div class="container">
+  <div class="upload-box">
+    <input type="file" id="mediaInput" accept="image/*,video/*" multiple>
+  </div>
+  <div class="gallery" id="gallery"></div>
+</div>
+
+<footer>© 2026 MyMediaSite</footer>
+
+<script>
+const input = document.getElementById("mediaInput");
+const gallery = document.getElementById("gallery");
+
+let mediaList = JSON.parse(localStorage.getItem("media")) || [];
+
+function render() {
+  gallery.innerHTML = "";
+  mediaList.forEach((item, index) => {
+    const card = document.createElement("div");
+    card.className = "card";
+
+    const del = document.createElement("button");
+    del.textContent = "X";
+    del.onclick = () => {
+      mediaList.splice(index, 1);
+      localStorage.setItem("media", JSON.stringify(mediaList));
+      render();
+    };
+
+    if (item.type === "image") {
+      const img = document.createElement("img");
+      img.src = item.src;
+      card.appendChild(img);
+    } else {
+      const video = document.createElement("video");
+      video.src = item.src;
+      video.controls = true;
+      card.appendChild(video);
+    }
+
+    card.appendChild(del);
+    gallery.appendChild(card);
+  });
+}
+
+input.addEventListener("change", () => {
+  [...input.files].forEach(file => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      mediaList.push({
+        type: file.type.startsWith("image") ? "image" : "video",
+        src: reader.result
+      });
+      localStorage.setItem("media", JSON.stringify(mediaList));
+      render();
+    };
+    reader.readAsDataURL(file);
+  });
+});
+
+render();
+</script>
+</body>
+</html>
